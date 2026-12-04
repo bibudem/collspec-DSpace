@@ -86,6 +86,11 @@
                 <entry key="community" value-ref="communityConfiguration" />
                 <!-- "collection" is the search configuration for collection pages -->
                 <entry key="collection" value-ref="collectionConfiguration" />
+				
+				<!-- NIMA 2026-12-04 Collections isolated from the main site: own search/browse works inside the collection only -->
+				<entry key="20.500.14927/1572" value-ref="isolatedCollectionConfiguration"/> <!-- Images d'aménagement -->
+				<entry key="20.500.14927/36350" value-ref="isolatedCollectionConfiguration"/> <!-- Les archives au grand jour -->
+				<entry key="20.500.14927/23238" value-ref="isolatedCollectionConfiguration"/> <!-- Archives patrimoniales... Illustrations inuit -->
 
                 <entry key="publication" value-ref="publication"/>
                 <!-- Same as the "publication" configuration, but does NOT filter out older versions of items -->
@@ -391,29 +396,30 @@
 	</bean>
 
     <bean id="collectionConfiguration" class="org.dspace.discovery.configuration.DiscoveryConfiguration"
+          scope="prototype" parent="defaultConfiguration">
+        <!--The sort filters for the discovery search-->
+        <property name="searchSortConfiguration">
+            <bean class="org.dspace.discovery.configuration.DiscoverySortConfiguration">
+                <property name="sortFields">
+                    <list>
+                        <ref bean="sortDateAccessioned"/>
+                        <ref bean="sortScore"/>
+                        <ref bean="sortTitle"/>
+                        <ref bean="sortDateIssued"/>
+                    </list>
+                </property>
+            </bean>
+        </property>
+    </bean>
+	
+	<!--NIMA 2026-12-04 fixes the isolated collections empty Browse-->
+	<bean id="isolatedCollectionConfiguration" class="org.dspace.discovery.configuration.DiscoveryConfiguration"
 		  scope="prototype" parent="defaultConfiguration">
-
-		<!-- NIMA 2026-12-04 Collection pages must NOT inherit the site-wide exclusions,
-			 otherwise browse/search tabs in excluded collections return no results. -->
 		<property name="defaultFilterQueries">
 			<list>
 				<value>(search.resourcetype:Item AND latestVersion:true) OR search.resourcetype:Collection OR search.resourcetype:Community</value>
 				<value>-withdrawn:true AND -discoverable:false</value>
 			</list>
-		</property>
-
-		<!--The sort filters for the discovery search-->
-		<property name="searchSortConfiguration">
-			<bean class="org.dspace.discovery.configuration.DiscoverySortConfiguration">
-				<property name="sortFields">
-					<list>
-						<ref bean="sortDateAccessioned"/>
-						<ref bean="sortScore"/>
-						<ref bean="sortTitle"/>
-						<ref bean="sortDateIssued"/>
-					</list>
-				</property>
-			</bean>
 		</property>
 	</bean>
 	
