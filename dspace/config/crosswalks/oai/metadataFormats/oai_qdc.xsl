@@ -17,7 +17,18 @@
                 http://purl.org/dc/terms/
                 http://dublincore.org/schemas/xmls/qdc/dcterms.xsd">
 
-            <!-- dc.* fields (except description, handled separately below) -->
+            
+			<!-- NIMA 2026-12-04 dc.identifier.uri (pour DCG) -->
+			<xsl:for-each select="doc:metadata/doc:element[@name='dc']
+								  /doc:element[@name='identifier']
+								  /doc:element[@name='uri']
+								  /doc:element
+								  /doc:field[@name='value']">
+				<dc:identifier>
+					<xsl:value-of select="."/>
+				</dc:identifier>
+			</xsl:for-each>
+			<!-- dc.* fields (except description, handled separately below) -->
             <xsl:for-each select="doc:metadata/doc:element[@name='dc']/doc:element[@name!='description']/doc:element/doc:field[@name='value']">
                 <xsl:element name="dc:{../../@name}">
                     <xsl:value-of select="."/>
