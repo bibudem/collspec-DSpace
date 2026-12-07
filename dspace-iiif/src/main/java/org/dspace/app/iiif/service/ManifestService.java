@@ -253,6 +253,7 @@ public class ManifestService extends AbstractResourceService {
                 sequenceService.getSequence(item));
         addRendering(item, context);
         addSeeAlso(item);
+		addAttribution(item);
     }
 
     /**
@@ -438,12 +439,51 @@ public class ManifestService extends AbstractResourceService {
 			}
 		}
 
-		String licenseUriValue = item.getItemService()
-				.getMetadataFirstValue(item, "dc", "rights", "uri", Item.ANY);
-		if (StringUtils.isNotBlank(licenseUriValue)) {
-			manifestGenerator.addLicense(licenseUriValue);
+		if (IIIF_LICENCE_URI != null) {
+            List<MetadataValue> licenseUriValues = item.getItemService()
+                    .getMetadataByMetadataString(item, IIIF_LICENCE_URI);
+            for (MetadataValue licenseUriValue : licenseUriValues) {
+                manifestGenerator.addLicense(licenseUriValue.getValue());
+            }
 		}
 	}
+	
+	 /** NIMA 2026-12-07
+     * Sets the manifest attribution from the item's rights statement (dc.rights
+     * or dcterms.rights), followed by a link to the copyright page. When the
+     * item has no rights text, uses the static iiif.attribution value followed
+     * by the same link.
+     *
+     * @param item the DSpace Item
+     */
+    private void addAttribution(Item item) {
+        String rights = item.getItemService()
+            .getMetadataFirstValue(item, "dc", "rights", null, Item.ANY);
+        if (StringUtils.isBlank(rights)) {
+            rights = item.getItemService()
+                .getMetadataFirstValue(item, "dcterms", "rights", null, Item.ANY);
+        }
+
+        String copyrightUrl = configurationService.getProperty(
+            "iiif.attribution.copyright.url",
+            "https://collections-speciales.bib.umontreal.ca/page/copyright");
+        String linkLabel = configurationService.getProperty(
+            "iiif.attribution.copyright.label", "Droits d'auteur");
+        String link = "<a href=\"" + copyrightUrl
+            + "\" target=\"_blank\" rel=\"noopener\">" + linkLabel + "</a>";
+
+        if (StringUtils.isBlank(rights)) {
+            manifestGenerator.setAttribution(IIIF_ATTRIBUTION + " \u2014 " + link);
+            return;
+        }
+
+        String escaped = rights.trim()
+            .replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;");
+
+        manifestGenerator.setAttribution(escaped + " \u2014 " + link);
+    }
 
     /**
      * Checks whether a dc.description value begins with one of the known label
