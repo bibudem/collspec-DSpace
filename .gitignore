@@ -60,3 +60,6 @@ rebel.xml
 /webapps
 /config
 /sources
+
+# UdeMChange: backups created by "ant update" (bin.bak-*, lib.bak-*, webapps.bak-*, config.bak-*...)
+/*.bak-*/
