@@ -49,11 +49,12 @@ public class ManifestGenerator implements IIIFResource {
 
     private String identifier;
     private String label;
+	private String attribution;
     private PropertyValue description;
     private ImageContent logo;
     private ViewingHint viewingHint;
     private Sequence sequence;
-    private OtherContent seeAlso;
+    private final List<OtherContent> seeAlsoList = new ArrayList<>();
     private OtherContent related;
     private ImageContent thumbnail;
     private ContentSearchService searchService;
@@ -82,6 +83,13 @@ public class ManifestGenerator implements IIIFResource {
         this.label = label;
     }
 
+	/**
+     * Sets the manifest attribution
+     * @param attribution manifest attribution
+     */
+    public void setAttribution(String attribution) {
+        this.attribution = attribution;
+    }
     public void addLogo(ImageContentGenerator logo) {
         this.logo = (ImageContent) logo.generateResource();
     }
@@ -109,8 +117,8 @@ public class ManifestGenerator implements IIIFResource {
      * @param seeAlso other content model
      */
     public void addSeeAlso(ExternalLinksGenerator seeAlso) {
-        this.seeAlso = (OtherContent) seeAlso.generateResource();
-    }
+		this.seeAlsoList.add((OtherContent) seeAlso.generateResource());
+	}
 
     /**
      * Adds optional thumbnail image resource to manifest.
@@ -194,6 +202,9 @@ public class ManifestGenerator implements IIIFResource {
         if (renderings.size() > 0) {
             manifest.setRenderings(renderings);
         }
+		if (attribution != null) {
+            manifest.addAttribution(attribution);
+        }
         if (logo != null) {
             List<ImageContent> logos = new ArrayList<>();
             logos.add(logo);
@@ -212,9 +223,9 @@ public class ManifestGenerator implements IIIFResource {
                 manifest.addMetadata(meta);
             }
         }
-        if (seeAlso != null) {
-            manifest.addSeeAlso(seeAlso);
-        }
+        for (OtherContent seeAlsoEntry : seeAlsoList) {
+			manifest.addSeeAlso(seeAlsoEntry);
+		}
         if (related != null) {
             manifest.addRelated(related);
         }

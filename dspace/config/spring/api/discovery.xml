@@ -60,7 +60,7 @@
                     the value-ref is a reference to an identifier of the DiscoveryConfiguration format
                     -->
                 <!-- The default entry, DO NOT REMOVE the system requires this -->
-                <entry key="default" value-ref="defaultConfiguration" />
+                <entry key="default" value-ref="siteSearchConfiguration" />
                 <!-- Same as the "default" configuration, but does NOT filter out older versions of items -->
                 <!-- Used to display related items on single-item pages, because a relationship does not always point to the latest version of the related item -->
                 <entry key="default-relationships" value-ref="defaultRelationshipsConfiguration" />
@@ -84,6 +84,11 @@
                 <entry key="community" value-ref="communityConfiguration" />
                 <!-- "collection" is the search configuration for collection pages -->
                 <entry key="collection" value-ref="collectionConfiguration" />
+				
+				<!-- NIMA 2026-12-04 Collections isolated from the main site: own search/browse works inside the collection only -->
+				<entry key="20.500.14927/1572" value-ref="isolatedCollectionConfiguration"/> <!-- Images d'aménagement -->
+				<entry key="20.500.14927/36350" value-ref="isolatedCollectionConfiguration"/> <!-- Les archives au grand jour -->
+				<entry key="20.500.14927/23238" value-ref="isolatedCollectionConfiguration"/> <!-- Archives patrimoniales... Illustrations inuit -->
 
                 <entry key="publication" value-ref="publication"/>
                 <!-- Same as the "publication" configuration, but does NOT filter out older versions of items -->
@@ -187,17 +192,21 @@
     </bean>
 
     <!--The default configuration settings for discovery-->
+        <!--The default configuration settings for discovery-->
     <bean id="defaultConfiguration" class="org.dspace.discovery.configuration.DiscoveryConfiguration" scope="prototype">
         <!--Which sidebar facets are to be displayed-->
         <property name="sidebarFacets">
             <list>
                 <ref bean="searchFilterAuthor" />
                 <ref bean="searchFilterSubject" />
-                <ref bean="searchFilterIssued" />
-                <ref bean="searchFilterContentInOriginalBundle"/>
+				<ref bean="searchFilterIssued" />
+				<ref bean="searchFilterCreated" />
+                <!-- <ref bean="searchFilterContentInOriginalBundle"/> -->
                 <!-- <ref bean="searchFilterHasGeospatialMetadata"/> -->
-                <ref bean="searchFilterEntityType"/>
-                <ref bean="searchFilterAccessStatus" />
+                <ref bean="searchFilterType"/>
+                <!-- <ref bean="searchFilterAccessStatus" /> -->
+				<!-- Ajout du filtre de la langue (Nima, 23-03-26) -->
+				<ref bean="searchFilterLanguage" />
             </list>
         </property>
         <!-- Set TagCloud configuration per discovery configuration -->
@@ -209,11 +218,14 @@
                 <ref bean="searchFilterAuthor" />
                 <ref bean="searchFilterSubject" />
                 <ref bean="searchFilterIssued" />
+				<ref bean="searchFilterCreated" />
+				<ref bean="searchFilterLanguage" />
                 <ref bean="searchFilterContentInOriginalBundle"/>
                 <ref bean="searchFilterFileNameInOriginalBundle" />
                 <ref bean="searchFilterFileDescriptionInOriginalBundle" />
                 <ref bean="searchFilterHasGeospatialMetadata" />
                 <ref bean="searchFilterEntityType"/>
+				<ref bean="searchFilterType" />
                 <ref bean="searchFilterAccessStatus" />
                 <ref bean="searchFilterIsAuthorOfPublicationRelation"/>
                 <ref bean="searchFilterIsProjectOfPublicationRelation"/>
@@ -231,6 +243,7 @@
                         <ref bean="sortScore" />
                         <ref bean="sortTitle" />
                         <ref bean="sortDateIssued" />
+						<ref bean="sortDateCreated" />
                         <ref bean="sortDateAccessioned"/>
                     </list>
                 </property>
@@ -239,12 +252,11 @@
         <!--Any default filter queries, these filter queries will be used for all
             queries done by discovery for this configuration -->
         <property name="defaultFilterQueries">
-            <list>
-                <!--Only find items, communities and collections-->
-                <value>(search.resourcetype:Item AND latestVersion:true) OR search.resourcetype:Collection OR search.resourcetype:Community</value>
-                <value>-withdrawn:true AND -discoverable:false</value>
-            </list>
-        </property>
+			<list>
+				<value>(search.resourcetype:Item AND latestVersion:true) OR search.resourcetype:Collection OR search.resourcetype:Community</value>
+				<value>-withdrawn:true AND -discoverable:false</value>
+			</list>
+		</property>
         <!--The configuration for the recent submissions-->
         <property name="recentSubmissionConfiguration">
             <bean class="org.dspace.discovery.configuration.DiscoveryRecentSubmissionsConfiguration">
@@ -341,21 +353,45 @@
     </bean>
 
     <bean id="communityConfiguration" class="org.dspace.discovery.configuration.DiscoveryConfiguration"
-          scope="prototype" parent="defaultConfiguration">
-        <!--The sort filters for the discovery search-->
-        <property name="searchSortConfiguration">
-            <bean class="org.dspace.discovery.configuration.DiscoverySortConfiguration">
-                <property name="sortFields">
-                    <list>
-                        <ref bean="sortDateAccessioned"/>
-                        <ref bean="sortScore"/>
-                        <ref bean="sortTitle"/>
-                        <ref bean="sortDateIssued"/>
-                    </list>
-                </property>
-            </bean>
-        </property>
-    </bean>
+		  scope="prototype" parent="defaultConfiguration">
+
+		<property name="searchSortConfiguration">
+			<bean class="org.dspace.discovery.configuration.DiscoverySortConfiguration">
+				<property name="sortFields">
+					<list>
+						<ref bean="sortDateAccessioned"/>
+						<ref bean="sortScore"/>
+						<ref bean="sortTitle"/>
+						<ref bean="sortDateIssued"/>
+					</list>
+				</property>
+			</bean>
+		</property>
+
+		<property name="defaultFilterQueries">
+			<list>
+				<value>(search.resourcetype:Item AND latestVersion:true) OR search.resourcetype:Collection OR search.resourcetype:Community</value>
+				<value>-withdrawn:true AND -discoverable:false</value>
+				
+				<!-- Images d'aménagement -->
+				<value>-location.coll:463625e1-602d-4844-a94f-5df83c681054</value>
+				<value>-(search.resourcetype:Collection AND search.resourceid:463625e1-602d-4844-a94f-5df83c681054)</value>
+				
+				<!-- Soutien à la recherche (communauté) -->
+				<value>-location.comm:040c86d8-87c0-42fc-823e-48eb321dfaf6</value>
+				<value>-(search.resourcetype:Community AND search.resourceid:040c86d8-87c0-42fc-823e-48eb321dfaf6)</value>
+				
+				<!-- Archives patrimoniales et mur de visualisation – Illustrations inuit -->
+				<value>-location.coll:699d9a2c-27dd-4bc3-b74f-30d0a171c2ec</value>
+				<value>-(search.resourcetype:Collection AND search.resourceid:699d9a2c-27dd-4bc3-b74f-30d0a171c2ec)</value>
+				
+				<!-- Les archives au grand jour -->
+				<value>-location.coll:7a0a8a46-dc90-446a-9a3f-fa6ffd8bdc3a</value>
+				<value>-(search.resourcetype:Collection AND search.resourceid:7a0a8a46-dc90-446a-9a3f-fa6ffd8bdc3a)</value>
+				
+			</list>
+		</property>
+	</bean>
 
     <bean id="collectionConfiguration" class="org.dspace.discovery.configuration.DiscoveryConfiguration"
           scope="prototype" parent="defaultConfiguration">
@@ -373,6 +409,45 @@
             </bean>
         </property>
     </bean>
+	
+	<!--NIMA 2026-12-04 fixes the isolated collections empty Browse-->
+	<bean id="isolatedCollectionConfiguration" class="org.dspace.discovery.configuration.DiscoveryConfiguration"
+		  scope="prototype" parent="defaultConfiguration">
+		<property name="defaultFilterQueries">
+			<list>
+				<value>(search.resourcetype:Item AND latestVersion:true) OR search.resourcetype:Collection OR search.resourcetype:Community</value>
+				<value>-withdrawn:true AND -discoverable:false</value>
+			</list>
+		</property>
+	</bean>
+	
+	<bean id="siteSearchConfiguration"
+		  class="org.dspace.discovery.configuration.DiscoveryConfiguration"
+		  scope="prototype"
+		  parent="defaultConfiguration">
+
+		<property name="defaultFilterQueries">
+			<list>
+				<value>(search.resourcetype:Item AND latestVersion:true) OR search.resourcetype:Collection OR search.resourcetype:Community</value>
+				<value>-withdrawn:true AND -discoverable:false</value>
+				<!-- hide items belonging to Images d'aménagement -->
+				<value>-location.coll:463625e1-602d-4844-a94f-5df83c681054</value>
+				<!-- hide Images d'aménagement object itself from site search -->
+				<value>-(search.resourcetype:Collection AND search.resourceid:463625e1-602d-4844-a94f-5df83c681054)</value>
+				<!-- hide community Soutien à la recherche object itself from site search -->
+				<value>-location.comm:040c86d8-87c0-42fc-823e-48eb321dfaf6</value>
+				<value>-(search.resourcetype:Community AND search.resourceid:040c86d8-87c0-42fc-823e-48eb321dfaf6)</value>
+				<!-- hide collection Archives patrimoniales et mur de visualisation – Illustrations inuit object itself from site search -->
+				<value>-location.coll:699d9a2c-27dd-4bc3-b74f-30d0a171c2ec</value>
+				<value>-(search.resourcetype:Collection AND search.resourceid:699d9a2c-27dd-4bc3-b74f-30d0a171c2ec)</value>
+				<value>-withdrawn:true AND -discoverable:false</value>
+				<!-- hide items belonging to Les archives au grand jour -->
+				<value>-location.coll:7a0a8a46-dc90-446a-9a3f-fa6ffd8bdc3a</value>
+				<!-- hide Les archives au grand jour object itself from site search -->
+				<value>-(search.resourcetype:Collection AND search.resourceid:7a0a8a46-dc90-446a-9a3f-fa6ffd8bdc3a)</value>
+			</list>
+		</property>
+	</bean>
 
     <bean id="defaultRelationshipsConfiguration" class="org.dspace.discovery.configuration.DiscoveryConfiguration" scope="prototype">
         <!--Which sidebar facets are to be displayed-->
@@ -662,7 +737,8 @@
                 <ref bean="searchFilterSubject" />
                 <ref bean="searchFilterIssued" />
                 <ref bean="searchFilterContentInOriginalBundle"/>
-                <ref bean="searchFilterEntityType"/>
+				<!-- NIMA - 2026-11-08 ajout de type pour recherche Admin -->
+				<ref bean="searchFilterType"/>
                 <ref bean="searchFilterNotifyRelation" />
                 <ref bean="searchFilterNotifyEndorsement" />
                 <ref bean="searchFilterNotifyReview" />
@@ -682,7 +758,8 @@
                 <ref bean="searchFilterContentInOriginalBundle"/>
                 <ref bean="searchFilterFileNameInOriginalBundle" />
                 <ref bean="searchFilterFileDescriptionInOriginalBundle" />
-                <ref bean="searchFilterEntityType"/>
+				<!-- NIMA - 2026-11-08 ajout de type pour recherche Admin -->
+                <ref bean="searchFilterType"/>
                 <ref bean="searchFilterIsAuthorOfPublicationRelation"/>
                 <ref bean="searchFilterIsProjectOfPublicationRelation"/>
                 <ref bean="searchFilterIsOrgUnitOfPublicationRelation"/>
@@ -2621,14 +2698,14 @@
         <property name="indexFieldName" value="author"/>
         <property name="metadataFields">
             <list>
-                <value>dc.contributor.author</value>
+                <value>dc.contributor</value>
                 <value>dc.creator</value>
             </list>
         </property>
         <property name="facetLimit" value="5"/>
         <property name="sortOrderSidebar" value="COUNT"/>
         <property name="sortOrderFilterPage" value="COUNT"/>
-        <property name="isOpenByDefault" value="true"/>
+        <property name="isOpenByDefault" value="false"/>
         <property name="pageSize" value="10"/>
         <property name="exposeMinAndMaxValue" value="true"/>
     </bean>
@@ -2643,22 +2720,19 @@
         <property name="facetLimit" value="5"/>
         <property name="sortOrderSidebar" value="COUNT"/>
         <property name="sortOrderFilterPage" value="COUNT"/>
-
-
     </bean>
 
-    <bean id="searchFilterSubject" class="org.dspace.discovery.configuration.HierarchicalSidebarFacetConfiguration">
+    <bean id="searchFilterSubject" class="org.dspace.discovery.configuration.DiscoverySearchFilterFacet">
         <property name="indexFieldName" value="subject"/>
         <property name="metadataFields">
             <list>
                 <value>dc.subject.*</value>
+				<value>dcterms.subject</value>
             </list>
         </property>
         <property name="facetLimit" value="5"/>
         <property name="sortOrderSidebar" value="COUNT"/>
         <property name="sortOrderFilterPage" value="COUNT"/>
-        <property name="splitter" value="::"/>
-
     </bean>
 
     <bean id="searchFilterIssued" class="org.dspace.discovery.configuration.DiscoverySearchFilterFacet">
@@ -2666,9 +2740,28 @@
         <property name="metadataFields">
             <list>
                 <value>dc.date.issued</value>
+				<value>dcterms.issued</value>
             </list>
         </property>
         <property name="type" value="date"/>
+        <property name="facetLimit" value="5"/>
+        <property name="sortOrderSidebar" value="COUNT"/>
+        <property name="sortOrderFilterPage" value="COUNT"/>
+        <property name="isOpenByDefault" value="false"/>
+        <property name="pageSize" value="10"/>
+        <property name="exposeMinAndMaxValue" value="true"/>
+    </bean>
+	
+	<!-- Ajout du filtre de la date de création (Nima, 05-06-26) -->
+	<bean id="searchFilterCreated" class="org.dspace.discovery.configuration.DiscoverySearchFilterFacet">
+        <property name="indexFieldName" value="dateCreated" />
+        <property name="metadataFields">
+            <list>
+                <value>dcterms.created</value>
+				<value>dc.date.created</value>
+            </list>
+        </property>
+		<property name="type" value="date"/>
         <property name="facetLimit" value="5"/>
         <property name="sortOrderSidebar" value="COUNT"/>
         <property name="sortOrderFilterPage" value="COUNT"/>
@@ -2684,6 +2777,7 @@
         <property name="metadataFields">
             <list>
                 <value>dcterms.spatial</value>
+				<value>dc.coverage.spatial</value>
             </list>
         </property>
         <property name="facetLimit" value="5"/>
@@ -2739,11 +2833,22 @@
         <property name="metadataFields">
             <list>
                 <value>dc.type</value>
+				<value>dspace.entity.type</value>
             </list>
         </property>
     </bean>
 
-    <bean id="searchFilterAccessStatus" class="org.dspace.discovery.configuration.DiscoverySearchFilterFacet">
+	<!-- Ajout du filtre de la langue (Nima, 23-03-26) -->
+	<bean id="searchFilterLanguage" class="org.dspace.discovery.configuration.DiscoverySearchFilterFacet">
+        <property name="indexFieldName" value="language" />
+        <property name="metadataFields">
+            <list>
+                <value>dcterms.language</value>
+            </list>
+        </property>
+    </bean>
+	
+	<bean id="searchFilterAccessStatus" class="org.dspace.discovery.configuration.DiscoverySearchFilterFacet">
         <property name="indexFieldName" value="access_status" />
         <property name="metadataFields">
             <list/>
@@ -3390,9 +3495,21 @@
         <property name="metadataField" value="dc.title"/>
         <property name="defaultSortOrder" value="asc"/>
     </bean>
+	
+	<!-- Ajout du tri pour le filtre de la langue (Nima, 23-03-26) -->
+	<bean id="sortLanguage" class="org.dspace.discovery.configuration.DiscoverySortFieldConfiguration">
+        <property name="metadataField" value="dcterms.language"/>
+        <property name="defaultSortOrder" value="asc"/>
+    </bean>
 
     <bean id="sortDateIssued" class="org.dspace.discovery.configuration.DiscoverySortFieldConfiguration">
         <property name="metadataField" value="dc.date.issued"/>
+        <property name="type" value="date"/>
+        <property name="defaultSortOrder" value="desc"/>
+    </bean>
+	<!-- Ajout du tri pour le filtre de la date de création (Nima, 05-06-26) -->
+	<bean id="sortDateCreated" class="org.dspace.discovery.configuration.DiscoverySortFieldConfiguration">
+        <property name="metadataField" value="dcterms.created"/>
         <property name="type" value="date"/>
         <property name="defaultSortOrder" value="desc"/>
     </bean>
