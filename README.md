@@ -1,3 +1,45 @@
+# ION – Infrastructure d'objets numériques (Bibliothèques de l'UdeM)
+
+Backend de l'ION (infrastructure d'objets numériques) des Bibliothèques de l'Université de
+Montréal, qui alimente le site https://collections-speciales.bib.umontreal.ca.
+
+Les collections spéciales des bibliothèques de l'Université de Montréal regorgent de pièces uniques,
+anciennes ou rares, qui offrent de multiples possibilités pour la recherche, l'étude et l'enseignement.
+Parcourez les différents fonds et explorez ces riches collections à travers les numérisations
+disponibles sur cet espace numérique.
+
+## Contexte
+
+Ce dépôt est un fork de [DSpace](https://github.com/DSpace/DSpace), le backend (API REST) de DSpace.
+Les Bibliothèques de l'UdeM l'adaptent depuis 2023 pour diffuser leurs collections spéciales :
+livres rares, archives, cartes, images, etc.
+
+Principales adaptations :
+
+- IIIF : génération des manifestes (attribution à partir de `dc.rights`), recherche plein texte
+  dans l'OCR, liens vers les transcriptions ;
+- OAI-PMH : format `oai_qdc` et ajustements de `oai_dc` ;
+- formulaires de soumission en français et en anglais, types d'entités et relations propres au site.
+
+Les adaptations se trouvent sur les branches `collspec-dspace9.x` ; la branche `main` suit DSpace.
+
+L'interface Web correspondante est le dépôt
+[collspec-dspace-angular](https://github.com/bibudem/collspec-dspace-angular).
+
+## Responsable
+
+Équipe DRIN, Bibliothèques de l'UdeM
+
+## Licence
+
+Ce projet conserve la licence BSD 3-Clause de DSpace (voir [LICENSE](LICENSE)).
+Les modifications apportées par les Bibliothèques de l'UdeM sont publiées sous la même licence.
+Les bibliothèques tierces gardent leurs propres licences (voir [NOTICE](NOTICE) et
+[LICENSES_THIRD_PARTY](LICENSES_THIRD_PARTY)).
+
+---
+
+*Le texte qui suit est le README d'origine de DSpace.*
 
 # DSpace
 
